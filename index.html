@@ -1,0 +1,1001 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+    <title>PMMP Optimizer — PocketMine-MP Server Config Generator | Lag Fixer & Tuner</title>
+    <meta name="description" content="Free PocketMine-MP server optimizer. Generate perfect pocketmine.yml and server.properties based on your hardware. Fix TPS drops, reduce lag for Minecraft Bedrock Edition servers.">
+    <meta name="keywords" content="PocketMine-MP, PMMP, PocketMine optimizer, server config generator, pocketmine.yml, server.properties, Minecraft Bedrock, Pocket Edition, lag fix, TPS fix, PMMP tuner, PocketMine server setup, async workers, chunk loading, MCPE server, Bedrock server optimization">
+    <meta name="author" content="w1zardz">
+    <meta name="robots" content="index, follow">
+    <link rel="canonical" href="https://w1zardz.github.io/pmmp-optimizer-pocketmine/">
+
+    <!-- Open Graph -->
+    <meta property="og:title" content="PMMP Optimizer — PocketMine-MP Server Config Generator">
+    <meta property="og:description" content="Generate optimized pocketmine.yml and server.properties for your PocketMine-MP server. Input your hardware specs, get perfect configs instantly.">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://w1zardz.github.io/pmmp-optimizer-pocketmine/">
+    <meta property="og:image" content="https://w1zardz.github.io/pmmp-optimizer-pocketmine/og-image.png">
+    <meta property="og:locale" content="en_US">
+
+    <!-- Twitter Card -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="PMMP Optimizer — PocketMine-MP Config Generator">
+    <meta name="twitter:description" content="Free tool to generate optimized PocketMine-MP server configs based on your hardware specs.">
+
+    <!-- JSON-LD Structured Data -->
+    <script type="application/ld+json">
+    {
+        "@context": "https://schema.org",
+        "@type": "WebApplication",
+        "name": "PMMP Optimizer",
+        "alternateName": ["PocketMine Optimizer", "PocketMine Config Generator", "PMMP Lag Fixer", "PocketMine Tuner"],
+        "description": "Generate optimized pocketmine.yml and server.properties configs for PocketMine-MP Minecraft Bedrock servers based on hardware specifications.",
+        "url": "https://w1zardz.github.io/pmmp-optimizer-pocketmine/",
+        "applicationCategory": "DeveloperApplication",
+        "operatingSystem": "Any",
+        "offers": {
+            "@type": "Offer",
+            "price": "0",
+            "priceCurrency": "USD"
+        },
+        "author": {
+            "@type": "Person",
+            "name": "w1zardz",
+            "url": "https://github.com/w1zardz"
+        }
+    }
+    </script>
+
+    <style>
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+        :root {
+            --bg: #0d1117;
+            --surface: #161b22;
+            --surface2: #1c2129;
+            --border: #30363d;
+            --text: #e6edf3;
+            --text-dim: #8b949e;
+            --accent: #58a6ff;
+            --accent-hover: #79c0ff;
+            --green: #3fb950;
+            --orange: #d29922;
+            --red: #f85149;
+            --radius: 12px;
+            --radius-sm: 8px;
+        }
+
+        html { font-size: 16px; scroll-behavior: smooth; }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+            min-height: 100dvh;
+            -webkit-font-smoothing: antialiased;
+            -webkit-text-size-adjust: 100%;
+            overflow-x: hidden;
+        }
+
+        /* Container */
+        .container {
+            width: 100%;
+            max-width: 720px;
+            margin: 0 auto;
+            padding: 0 16px;
+        }
+
+        /* Header */
+        header {
+            padding: 32px 0 24px;
+            text-align: center;
+        }
+
+        .logo {
+            font-size: 2.5rem;
+            margin-bottom: 8px;
+        }
+
+        h1 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+            margin-bottom: 8px;
+        }
+
+        h1 span { color: var(--accent); }
+
+        .subtitle {
+            color: var(--text-dim);
+            font-size: 0.95rem;
+            max-width: 480px;
+            margin: 0 auto;
+        }
+
+        /* Badges */
+        .badges {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            justify-content: center;
+            margin-top: 16px;
+        }
+
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 4px 10px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            font-size: 0.75rem;
+            color: var(--text-dim);
+            white-space: nowrap;
+        }
+
+        .badge svg { width: 12px; height: 12px; flex-shrink: 0; }
+
+        /* Card */
+        .card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 20px;
+            margin-bottom: 16px;
+        }
+
+        .card-title {
+            font-size: 1rem;
+            font-weight: 600;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .card-title .icon { font-size: 1.2rem; }
+
+        /* Form */
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .form-group.full { grid-column: 1 / -1; }
+
+        label {
+            font-size: 0.8rem;
+            font-weight: 500;
+            color: var(--text-dim);
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 10px 12px;
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            color: var(--text);
+            font-size: 1rem;
+            font-family: inherit;
+            transition: border-color 0.15s;
+            -webkit-appearance: none;
+            appearance: none;
+        }
+
+        select {
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='%238b949e' viewBox='0 0 16 16'%3E%3Cpath d='M8 11L3 6h10z'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 12px center;
+            padding-right: 32px;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(88, 166, 255, 0.15);
+        }
+
+        input[type="range"] {
+            padding: 0;
+            height: 6px;
+            border: none;
+            border-radius: 3px;
+            background: var(--border);
+            cursor: pointer;
+            -webkit-appearance: none;
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            background: var(--accent);
+            border: 2px solid var(--bg);
+            box-shadow: 0 2px 4px rgba(0,0,0,0.3);
+        }
+
+        input[type="range"]::-moz-range-thumb {
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            background: var(--accent);
+            border: 2px solid var(--bg);
+            box-shadow: 0 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .range-row {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .range-row input[type="range"] { flex: 1; }
+
+        .range-value {
+            min-width: 48px;
+            text-align: center;
+            font-weight: 600;
+            font-size: 0.95rem;
+            color: var(--accent);
+            font-variant-numeric: tabular-nums;
+        }
+
+        /* Button */
+        .btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            width: 100%;
+            padding: 14px;
+            border: none;
+            border-radius: var(--radius-sm);
+            font-size: 1rem;
+            font-weight: 600;
+            font-family: inherit;
+            cursor: pointer;
+            transition: all 0.15s;
+            -webkit-tap-highlight-color: transparent;
+            touch-action: manipulation;
+        }
+
+        .btn-primary {
+            background: var(--accent);
+            color: #000;
+        }
+
+        .btn-primary:hover { background: var(--accent-hover); }
+        .btn-primary:active { transform: scale(0.98); }
+
+        .btn-secondary {
+            background: var(--surface2);
+            color: var(--text);
+            border: 1px solid var(--border);
+        }
+
+        .btn-secondary:hover { border-color: var(--text-dim); }
+
+        /* TPS Meter */
+        .tps-meter {
+            margin-top: 16px;
+            padding: 16px;
+            background: var(--bg);
+            border-radius: var(--radius-sm);
+            text-align: center;
+        }
+
+        .tps-bar-track {
+            width: 100%;
+            height: 8px;
+            background: var(--border);
+            border-radius: 4px;
+            overflow: hidden;
+            margin: 8px 0;
+        }
+
+        .tps-bar-fill {
+            height: 100%;
+            border-radius: 4px;
+            transition: width 0.4s ease, background 0.4s ease;
+        }
+
+        .tps-label {
+            font-size: 0.8rem;
+            color: var(--text-dim);
+        }
+
+        .tps-value {
+            font-size: 1.5rem;
+            font-weight: 700;
+            font-variant-numeric: tabular-nums;
+        }
+
+        /* Output */
+        .output-section { display: none; }
+        .output-section.visible { display: block; }
+
+        .output-tabs {
+            display: flex;
+            gap: 4px;
+            margin-bottom: 12px;
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .tab-btn {
+            flex-shrink: 0;
+            padding: 8px 16px;
+            background: transparent;
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            color: var(--text-dim);
+            font-size: 0.85rem;
+            font-family: inherit;
+            cursor: pointer;
+            transition: all 0.15s;
+            -webkit-tap-highlight-color: transparent;
+            white-space: nowrap;
+        }
+
+        .tab-btn.active {
+            background: var(--accent);
+            color: #000;
+            border-color: var(--accent);
+        }
+
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+
+        .config-output {
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            padding: 16px;
+            font-family: 'SF Mono', 'Cascadia Code', 'Fira Code', Consolas, monospace;
+            font-size: 0.8rem;
+            line-height: 1.7;
+            overflow-x: auto;
+            white-space: pre;
+            -webkit-overflow-scrolling: touch;
+            max-height: 60vh;
+            overflow-y: auto;
+            tab-size: 2;
+        }
+
+        .config-actions {
+            display: flex;
+            gap: 8px;
+            margin-top: 12px;
+        }
+
+        .config-actions .btn { flex: 1; padding: 10px; font-size: 0.9rem; }
+
+        /* Tips */
+        .tips-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .tips-list li {
+            padding: 10px 12px;
+            background: var(--bg);
+            border-radius: var(--radius-sm);
+            font-size: 0.85rem;
+            display: flex;
+            gap: 8px;
+            align-items: flex-start;
+        }
+
+        .tip-icon { flex-shrink: 0; font-size: 1rem; }
+
+        /* Warning */
+        .warning {
+            padding: 12px;
+            background: rgba(210, 153, 34, 0.1);
+            border: 1px solid rgba(210, 153, 34, 0.3);
+            border-radius: var(--radius-sm);
+            font-size: 0.85rem;
+            color: var(--orange);
+            margin-top: 12px;
+            display: none;
+        }
+
+        .warning.visible { display: block; }
+
+        /* Toast */
+        .toast {
+            position: fixed;
+            bottom: 24px;
+            left: 50%;
+            transform: translateX(-50%) translateY(100px);
+            padding: 10px 20px;
+            background: var(--green);
+            color: #000;
+            border-radius: var(--radius-sm);
+            font-weight: 600;
+            font-size: 0.9rem;
+            z-index: 100;
+            transition: transform 0.3s ease;
+            pointer-events: none;
+        }
+
+        .toast.show { transform: translateX(-50%) translateY(0); }
+
+        /* Footer */
+        footer {
+            text-align: center;
+            padding: 32px 0;
+            color: var(--text-dim);
+            font-size: 0.8rem;
+        }
+
+        footer a { color: var(--accent); text-decoration: none; }
+        footer a:hover { text-decoration: underline; }
+
+        /* FAQ for SEO */
+        .faq { margin-top: 8px; }
+        .faq details {
+            border-bottom: 1px solid var(--border);
+        }
+
+        .faq summary {
+            padding: 14px 0;
+            cursor: pointer;
+            font-weight: 500;
+            font-size: 0.9rem;
+            list-style: none;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .faq summary::-webkit-details-marker { display: none; }
+
+        .faq summary::after {
+            content: '+';
+            font-size: 1.2rem;
+            color: var(--text-dim);
+            transition: transform 0.2s;
+        }
+
+        .faq details[open] summary::after {
+            content: '−';
+        }
+
+        .faq .answer {
+            padding: 0 0 14px;
+            color: var(--text-dim);
+            font-size: 0.85rem;
+            line-height: 1.6;
+        }
+
+        /* Responsive */
+        @media (max-width: 480px) {
+            .form-grid { grid-template-columns: 1fr; }
+            h1 { font-size: 1.25rem; }
+            .logo { font-size: 2rem; }
+            .config-output { font-size: 0.72rem; padding: 12px; }
+            .card { padding: 16px; }
+        }
+
+        @media (min-width: 768px) {
+            header { padding: 48px 0 32px; }
+            h1 { font-size: 1.75rem; }
+            .card { padding: 24px; }
+        }
+
+        /* Safe area for notched phones */
+        @supports (padding: env(safe-area-inset-bottom)) {
+            footer { padding-bottom: calc(32px + env(safe-area-inset-bottom)); }
+        }
+
+        /* Print */
+        @media print {
+            body { background: #fff; color: #000; }
+            .card { border: 1px solid #ccc; }
+            .btn, .toast, .badges { display: none; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <div class="logo" role="img" aria-label="Gear icon">&#9881;&#65039;</div>
+        <h1><span>PMMP</span> Optimizer</h1>
+        <p class="subtitle">Generate optimized <strong>pocketmine.yml</strong> & <strong>server.properties</strong> for your PocketMine-MP server based on hardware specs</p>
+        <div class="badges">
+            <span class="badge"><svg viewBox="0 0 16 16" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg> Open Source</span>
+            <span class="badge">PocketMine-MP 5</span>
+            <span class="badge">Bedrock Edition</span>
+            <span class="badge">Free</span>
+        </div>
+    </header>
+
+    <!-- Input Card -->
+    <section class="card" aria-label="Server hardware configuration">
+        <div class="card-title"><span class="icon">&#128421;</span> Hardware & Server Type</div>
+        <div class="form-grid">
+            <div class="form-group">
+                <label for="cpu">CPU Cores</label>
+                <select id="cpu">
+                    <option value="1">1 core</option>
+                    <option value="2" selected>2 cores</option>
+                    <option value="4">4 cores</option>
+                    <option value="6">6 cores</option>
+                    <option value="8">8 cores</option>
+                    <option value="12">12 cores</option>
+                    <option value="16">16+ cores</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="ram">RAM (GB)</label>
+                <select id="ram">
+                    <option value="1">1 GB</option>
+                    <option value="2" selected>2 GB</option>
+                    <option value="4">4 GB</option>
+                    <option value="8">8 GB</option>
+                    <option value="16">16 GB</option>
+                    <option value="32">32+ GB</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="server-type">Server Type</label>
+                <select id="server-type">
+                    <option value="survival">Survival</option>
+                    <option value="anarchy">Anarchy</option>
+                    <option value="minigames">Mini-games</option>
+                    <option value="creative">Creative</option>
+                    <option value="skyblock">SkyBlock</option>
+                    <option value="factions">Factions / PvP</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="hosting">Hosting Type</label>
+                <select id="hosting">
+                    <option value="vps">VPS / VDS</option>
+                    <option value="dedicated">Dedicated Server</option>
+                    <option value="home">Home PC</option>
+                    <option value="panel">Hosting Panel</option>
+                </select>
+            </div>
+            <div class="form-group full">
+                <label for="players">Target Online Players: <span id="players-val" class="range-value">20</span></label>
+                <div class="range-row">
+                    <span style="font-size:0.8rem;color:var(--text-dim)">5</span>
+                    <input type="range" id="players" min="5" max="200" value="20" step="5">
+                    <span style="font-size:0.8rem;color:var(--text-dim)">200</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- TPS Estimate -->
+        <div class="tps-meter" role="status" aria-live="polite">
+            <div class="tps-label">Estimated TPS with this config</div>
+            <div class="tps-value" id="tps-display">20.0</div>
+            <div class="tps-bar-track">
+                <div class="tps-bar-fill" id="tps-bar" style="width:100%;background:var(--green)"></div>
+            </div>
+        </div>
+
+        <div class="warning" id="warning"></div>
+
+        <div style="margin-top:16px">
+            <button class="btn btn-primary" id="generate-btn" type="button">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+                Generate Optimized Config
+            </button>
+        </div>
+    </section>
+
+    <!-- Output Section -->
+    <section class="output-section" id="output" aria-label="Generated configuration files">
+        <div class="card">
+            <div class="card-title"><span class="icon">&#128196;</span> Generated Configs</div>
+            <div class="output-tabs" role="tablist">
+                <button class="tab-btn active" role="tab" data-tab="pocketmine" aria-selected="true">pocketmine.yml</button>
+                <button class="tab-btn" role="tab" data-tab="server" aria-selected="false">server.properties</button>
+                <button class="tab-btn" role="tab" data-tab="tips" aria-selected="false">Tips</button>
+            </div>
+            <div class="tab-content active" id="tab-pocketmine" role="tabpanel">
+                <div class="config-output" id="output-pocketmine" tabindex="0"></div>
+                <div class="config-actions">
+                    <button class="btn btn-secondary" onclick="copyConfig('pocketmine')">Copy</button>
+                    <button class="btn btn-secondary" onclick="downloadConfig('pocketmine')">Download .yml</button>
+                </div>
+            </div>
+            <div class="tab-content" id="tab-server" role="tabpanel">
+                <div class="config-output" id="output-server" tabindex="0"></div>
+                <div class="config-actions">
+                    <button class="btn btn-secondary" onclick="copyConfig('server')">Copy</button>
+                    <button class="btn btn-secondary" onclick="downloadConfig('server')">Download .properties</button>
+                </div>
+            </div>
+            <div class="tab-content" id="tab-tips" role="tabpanel">
+                <ul class="tips-list" id="tips-list"></ul>
+            </div>
+        </div>
+    </section>
+
+    <!-- FAQ for SEO -->
+    <section class="card">
+        <div class="card-title"><span class="icon">&#10067;</span> FAQ — PocketMine-MP Optimization</div>
+        <div class="faq" itemscope itemtype="https://schema.org/FAQPage">
+            <details itemscope itemprop="mainEntity" itemtype="https://schema.org/Question">
+                <summary itemprop="name">How do I fix low TPS on my PocketMine-MP server?</summary>
+                <div class="answer" itemscope itemprop="acceptedAnswer" itemtype="https://schema.org/Answer">
+                    <p itemprop="text">Low TPS is usually caused by misconfigured chunk loading, too many async workers for your CPU, or high network compression. Use this optimizer to generate configs matched to your hardware. Key settings: reduce <code>chunk-ticking.per-tick</code>, set <code>async-workers</code> to your CPU core count minus 1, and lower <code>network.compression-level</code> to 6-7 for better performance.</p>
+                </div>
+            </details>
+            <details itemscope itemprop="mainEntity" itemtype="https://schema.org/Question">
+                <summary itemprop="name">What are the best pocketmine.yml settings for 50+ players?</summary>
+                <div class="answer" itemscope itemprop="acceptedAnswer" itemtype="https://schema.org/Answer">
+                    <p itemprop="text">For 50+ players you need at least 4 CPU cores and 4GB RAM. Set <code>async-workers</code> to 3-4, reduce <code>chunk-ticking.per-tick</code> to 20-30, set <code>chunk-sending.per-tick</code> to 2, use <code>compression-level: 7</code>, and limit view distance to 8-10 chunks. Consider disabling spawn protection radius and using lightweight plugins only.</p>
+                </div>
+            </details>
+            <details itemscope itemprop="mainEntity" itemtype="https://schema.org/Question">
+                <summary itemprop="name">How many async-workers should I set in PocketMine-MP?</summary>
+                <div class="answer" itemscope itemprop="acceptedAnswer" itemtype="https://schema.org/Answer">
+                    <p itemprop="text">The optimal <code>async-workers</code> value is your CPU core count minus 1 (to leave one core for the main thread). For 2 cores use 1, for 4 cores use 2-3, for 8+ cores use 4-6. Setting too many workers can actually decrease performance due to context switching overhead. PocketMine-MP 5 uses <code>auto</code> by default which works well for most setups.</p>
+                </div>
+            </details>
+            <details itemscope itemprop="mainEntity" itemtype="https://schema.org/Question">
+                <summary itemprop="name">What is the optimal view-distance for a PocketMine-MP server?</summary>
+                <div class="answer" itemscope itemprop="acceptedAnswer" itemtype="https://schema.org/Answer">
+                    <p itemprop="text">View distance depends on your RAM and player count. For servers with 1-2GB RAM and 10-20 players, use 8-10 chunks. For 4GB+ with 20-50 players, use 10-12. For large servers (50+ players), keep it at 8 or lower. Each extra chunk of view distance significantly increases memory usage and chunk generation load. Bedrock clients handle lower view distances well.</p>
+                </div>
+            </details>
+            <details itemscope itemprop="mainEntity" itemtype="https://schema.org/Question">
+                <summary itemprop="name">Is PocketMine-MP good for Minecraft Bedrock servers?</summary>
+                <div class="answer" itemscope itemprop="acceptedAnswer" itemtype="https://schema.org/Answer">
+                    <p itemprop="text">PocketMine-MP (PMMP) is one of the most popular server software choices for Minecraft Bedrock Edition. It's written in PHP, supports plugins via a powerful API, and runs on Windows, Linux, and macOS. With proper optimization (which this tool helps with), PMMP can handle 50-100+ players on decent hardware. It's actively maintained and supports the latest Bedrock protocol.</p>
+                </div>
+            </details>
+        </div>
+    </section>
+
+    <footer>
+        <p>Made with &#10084;&#65039; for the PocketMine-MP community</p>
+        <p style="margin-top:4px">
+            <a href="https://github.com/w1zardz/pmmp-optimizer-pocketmine" rel="noopener">GitHub</a>
+            &middot;
+            <a href="https://github.com/pmmp/PocketMine-MP" rel="noopener">PocketMine-MP</a>
+        </p>
+    </footer>
+</div>
+
+<div class="toast" id="toast">Copied!</div>
+
+<script>
+(function() {
+    'use strict';
+
+    const $ = id => document.getElementById(id);
+    const playersSlider = $('players');
+    const playersVal = $('players-val');
+    const tpsDisplay = $('tps-display');
+    const tpsBar = $('tps-bar');
+    const warning = $('warning');
+
+    // Update slider value display
+    playersSlider.addEventListener('input', function() {
+        playersVal.textContent = this.value;
+        updateTpsEstimate();
+    });
+
+    // Tabs
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.addEventListener('click', function() {
+            document.querySelectorAll('.tab-btn').forEach(b => { b.classList.remove('active'); b.setAttribute('aria-selected', 'false'); });
+            document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+            this.classList.add('active');
+            this.setAttribute('aria-selected', 'true');
+            $('tab-' + this.dataset.tab).classList.add('active');
+        });
+    });
+
+    function getInputs() {
+        return {
+            cpu: parseInt($('cpu').value),
+            ram: parseInt($('ram').value),
+            players: parseInt(playersSlider.value),
+            type: $('server-type').value,
+            hosting: $('hosting').value
+        };
+    }
+
+    function calcAsyncWorkers(cpu) {
+        if (cpu <= 1) return 1;
+        if (cpu <= 2) return 1;
+        if (cpu <= 4) return 2;
+        if (cpu <= 6) return 3;
+        if (cpu <= 8) return 4;
+        return Math.min(cpu - 2, 8);
+    }
+
+    function calcViewDistance(ram, players, type) {
+        let base = 12;
+        if (ram <= 1) base = 6;
+        else if (ram <= 2) base = 8;
+        else if (ram <= 4) base = 10;
+        else if (ram >= 8) base = 14;
+
+        if (players > 80) base -= 4;
+        else if (players > 50) base -= 3;
+        else if (players > 30) base -= 2;
+        else if (players > 20) base -= 1;
+
+        if (type === 'minigames') base = Math.min(base, 8);
+        if (type === 'anarchy') base = Math.min(base, 10);
+
+        return Math.max(4, Math.min(base, 32));
+    }
+
+    function calcChunkTickPerTick(cpu, players, type) {
+        let base = 40;
+        if (type === 'minigames') return 10;
+        if (type === 'creative') base = 20;
+
+        if (players > 80) base = 15;
+        else if (players > 50) base = 20;
+        else if (players > 30) base = 30;
+
+        if (cpu <= 2) base = Math.min(base, 20);
+        return base;
+    }
+
+    function calcChunkSendPerTick(cpu, players) {
+        if (players > 80) return 1;
+        if (players > 50) return 2;
+        if (players > 30) return 2;
+        if (cpu <= 2) return 2;
+        return 4;
+    }
+
+    function calcCompressionLevel(cpu, players) {
+        if (cpu <= 2) return 4;
+        if (players > 80) return 6;
+        if (players > 50) return 7;
+        return 7;
+    }
+
+    function calcSpawnProtection(type) {
+        if (type === 'anarchy') return 0;
+        if (type === 'minigames') return 0;
+        if (type === 'creative') return 10;
+        return 16;
+    }
+
+    function calcMaxPlayers(desired) {
+        return Math.ceil(desired * 1.2);
+    }
+
+    function estimateTps(inputs) {
+        let tps = 20.0;
+        const ratio = inputs.players / (inputs.cpu * 15 + inputs.ram * 5);
+        if (ratio > 1.5) tps -= (ratio - 1.5) * 4;
+        else if (ratio > 1) tps -= (ratio - 1) * 2;
+        if (inputs.cpu <= 1 && inputs.players > 15) tps -= 2;
+        if (inputs.ram <= 1 && inputs.players > 20) tps -= 3;
+        if (inputs.type === 'anarchy') tps -= 1;
+        if (inputs.type === 'minigames') tps += 0.5;
+        return Math.max(5, Math.min(20, Math.round(tps * 10) / 10));
+    }
+
+    function updateTpsEstimate() {
+        const inputs = getInputs();
+        const tps = estimateTps(inputs);
+        tpsDisplay.textContent = tps.toFixed(1);
+        const pct = (tps / 20) * 100;
+        tpsBar.style.width = pct + '%';
+        if (tps >= 18) tpsBar.style.background = 'var(--green)';
+        else if (tps >= 15) tpsBar.style.background = 'var(--orange)';
+        else tpsBar.style.background = 'var(--red)';
+
+        // Warnings
+        const warnings = [];
+        if (inputs.ram <= 1 && inputs.players > 20) warnings.push('1GB RAM is very tight for 20+ players. Expect frequent GC pauses.');
+        if (inputs.cpu <= 1 && inputs.players > 15) warnings.push('Single-core CPU will struggle with 15+ players. Consider upgrading.');
+        if (inputs.players > 100 && inputs.ram < 8) warnings.push('100+ players require at least 8GB RAM for stable performance.');
+        if (inputs.hosting === 'panel' && inputs.players > 50) warnings.push('Hosting panels often limit CPU/RAM. Verify actual allocated resources.');
+
+        if (warnings.length) {
+            warning.innerHTML = '&#9888;&#65039; ' + warnings.join('<br>&#9888;&#65039; ');
+            warning.classList.add('visible');
+        } else {
+            warning.classList.remove('visible');
+        }
+    }
+
+    // Listen to all inputs
+    ['cpu', 'ram', 'server-type', 'hosting'].forEach(id => {
+        $(id).addEventListener('change', updateTpsEstimate);
+    });
+    updateTpsEstimate();
+
+    // Generate
+    $('generate-btn').addEventListener('click', function() {
+        const i = getInputs();
+        const asyncWorkers = calcAsyncWorkers(i.cpu);
+        const viewDist = calcViewDistance(i.ram, i.players, i.type);
+        const chunkTick = calcChunkTickPerTick(i.cpu, i.players, i.type);
+        const chunkSend = calcChunkSendPerTick(i.cpu, i.players);
+        const compression = calcCompressionLevel(i.cpu, i.players);
+        const spawnProt = calcSpawnProtection(i.type);
+        const maxPlayers = calcMaxPlayers(i.players);
+
+        const memLimit = Math.max(256, Math.min(i.ram * 1024 - 512, 32768));
+
+        const ticksPerSpawn = i.type === 'minigames' ? 0 : (i.players > 50 ? 200 : 100);
+        const entityTickRange = i.players > 50 ? 48 : 64;
+
+        const chunkGcPeriod = i.ram <= 2 ? 600 : (i.ram <= 4 ? 900 : 1200);
+        const maxChunks = Math.max(256, Math.floor(i.ram * 128 / Math.max(1, i.players / 20)));
+
+        // pocketmine.yml
+        const pocketmineYml = `# ===============================================
+# pocketmine.yml — Generated by PMMP Optimizer
+# Hardware: ${i.cpu} CPU cores, ${i.ram}GB RAM
+# Target: ${i.players} players, ${i.type} server
+# ===============================================
+
+settings:
+  language: "eng"
+  shutdown-message: "Server closed"
+  query-plugins: false
+  deprecated-verbose: false
+  async-workers: ${asyncWorkers}
+
+memory:
+  global-limit: ${memLimit}
+  main-limit: ${Math.floor(memLimit * 0.6)}
+  main-hard-limit: ${Math.floor(memLimit * 0.8)}
+  check-rate: ${i.ram <= 2 ? 20 : 40}
+  continuous-trigger: true
+  continuous-trigger-rate: ${i.ram <= 2 ? 20 : 30}
+  garbage-collection:
+    period: ${chunkGcPeriod}
+    collect-async-worker: true
+    low-memory-trigger: true
+  max-chunks:
+    trigger-limit: ${maxChunks}
+    trigger-chunk-collect: true
+  world-caches:
+    disable-chunk-cache: ${i.ram <= 2 ? 'true' : 'false'}
+    low-memory-trigger: true
+
+network:
+  batch-threshold: ${i.players > 50 ? 256 : 512}
+  compression-level: ${compression}
+  async-compression: ${i.cpu >= 4 ? 'true' : 'false'}
+  upnp-forwarding: false
+
+chunk-sending:
+  per-tick: ${chunkSend}
+  spawn-radius: ${Math.min(4, Math.floor(viewDist / 3))}
+
+chunk-ticking:
+  per-tick: ${chunkTick}
+  tick-radius: ${Math.min(3, Math.floor(viewDist / 4))}
+  light-updates: ${i.cpu >= 4 ? 'true' : 'false'}
+  clear-tick-list: true
+
+chunk-generation:
+  population-queue-size: ${i.cpu <= 2 ? 2 : 4}
+
+ticks-per:
+  animal-spawns: ${ticksPerSpawn}
+  monster-spawns: ${ticksPerSpawn}
+  autosave: ${i.players > 50 ? 12000 : 6000}
+  cache-cleanup: ${chunkGcPeriod}
+
+spawn-limits:
+  monsters: ${i.type === 'minigames' ? 0 : Math.max(10, Math.floor(40 - i.players * 0.3))}
+  animals: ${i.type === 'minigames' ? 0 : Math.max(5, Math.floor(15 - i.players * 0.1))}
+  water-animals: ${i.type === 'minigames' ? 0 : Math.max(2, Math.floor(5 - i.players * 0.05))}
+  ambient: ${i.type === 'minigames' ? 0 : Math.max(1, Math.floor(3 - i.players * 0.02))}
+
+aliases:
+  savestop: [save-all, stop]`;
+
+        // server.properties
+        const serverProps = `# ===============================================
+# server.properties — Generated by PMMP Optimizer
+# Hardware: ${i.cpu} CPU cores, ${i.ram}GB RAM
+# Target: ${i.players} players, ${i.type} server
+# ===============================================
+
+motd=PocketMine-MP Server
+sub-motd=Powered by PMMP
+server-port=19132
+server-portv6=19133
+enable-ipv6=on
+white-list=off
+max-players=${maxPlayers}
+gamemode=${i.type === 'creative' ? 1 : (i.type === 'minigames' ? 2 : 0)}
+force-gamemode=off
+hardcore=${i.type === 'anarchy' ? 'off' : 'off'}
+pvp=${i.type === 'creative' ? 'off' : 'on'}
+difficulty=${i.type === 'creative' ? 1 : (i.type === 'anarchy' ? 3 : 2)}
+generator-settings=
+level-name=world
+level-seed=
+level-type=DEFAULT
+auto-save=on
+view-distance=${viewDist}
+xbox-auth=${i.type === 'anarchy' ? 'off' : 'on'}
+language=eng
+spawn-protection=${spawnProt}`;
+
+        $('output-pocketmine').textContent = pocketmineYml;
+        $('output-server').textContent = serverProps;
+
+        // Tips
+        const tips = [];
+        tips.push({ icon: '&#9889;', text: `Async workers set to <strong>${asyncWorkers}</strong> — optimal for ${i.cpu} CPU cores. The main game loop runs on 1 core, workers handle background tasks.` });
+        tips.push({ icon: '&#128065;', text: `View distance set to <strong>${viewDist}</strong> chunks. This is the biggest performance lever — lower it if TPS drops.` });
+        tips.push({ icon: '&#128230;', text: `Network compression level <strong>${compression}</strong> balances CPU usage and bandwidth. Lower = less CPU, more bandwidth.` });
+
+        if (i.ram <= 2) tips.push({ icon: '&#128680;', text: 'With 2GB RAM or less, consider starting PHP with <code>-d memory_limit=' + memLimit + 'M</code> to prevent OOM crashes.' });
+        if (i.players > 50) tips.push({ icon: '&#128101;', text: 'For 50+ players, use lightweight plugins only. Avoid plugins that run heavy tasks on the main thread.' });
+        if (i.type === 'anarchy') tips.push({ icon: '&#9876;', text: 'Anarchy mode: Xbox auth disabled, max difficulty. Add anti-cheat and rate limiting plugins for stability.' });
+        if (i.type === 'minigames') tips.push({ icon: '&#127918;', text: 'Mini-games: mob spawning disabled, minimal chunk ticking. Pre-generate your maps for instant loading.' });
+        if (i.hosting === 'home') tips.push({ icon: '&#127968;', text: 'Home hosting: make sure port 19132/UDP is forwarded on your router. Use a static local IP.' });
+
+        tips.push({ icon: '&#128200;', text: 'Monitor TPS in-game with <code>/status</code>. Aim for 19.5+ TPS for smooth gameplay.' });
+        tips.push({ icon: '&#128268;', text: 'Keep plugins minimal. Each plugin adds overhead. Remove unused plugins from the plugins/ folder.' });
+
+        $('tips-list').innerHTML = tips.map(t => `<li><span class="tip-icon">${t.icon}</span><span>${t.text}</span></li>`).join('');
+
+        // Show output
+        $('output').classList.add('visible');
+        $('output').scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+        // Activate first tab
+        document.querySelector('.tab-btn[data-tab="pocketmine"]').click();
+    });
+
+    // Copy
+    window.copyConfig = function(type) {
+        const text = $('output-' + (type === 'pocketmine' ? 'pocketmine' : 'server')).textContent;
+        navigator.clipboard.writeText(text).then(() => showToast('Copied!'));
+    };
+
+    // Download
+    window.downloadConfig = function(type) {
+        const text = $('output-' + (type === 'pocketmine' ? 'pocketmine' : 'server')).textContent;
+        const filename = type === 'pocketmine' ? 'pocketmine.yml' : 'server.properties';
+        const blob = new Blob([text], { type: 'text/plain' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = filename;
+        a.click();
+        URL.revokeObjectURL(a.href);
+    };
+
+    function showToast(msg) {
+        const t = $('toast');
+        t.textContent = msg;
+        t.classList.add('show');
+        setTimeout(() => t.classList.remove('show'), 2000);
+    }
+})();
+</script>
+</body>
+</html>

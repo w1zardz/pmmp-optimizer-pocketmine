@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://w1zardz.github.io/pmmp-optimizer-pocketmine/sitemap.xml
